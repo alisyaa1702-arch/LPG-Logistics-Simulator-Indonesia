@@ -1,10 +1,11 @@
 {
-  "name": "LPG Logistics Simulator Indonesia",
-  "short_name": "LPG Logistics",
-  "description": "Simulator usaha distribusi LPG 3 kg di Sumatera Utara.",
-  "start_url": "./",
-  "display": "standalone",
-  "orientation": "landscape",
-  "background_color": "#101914",
-  "theme_color": "#101914"
+  "name":"LPG Logistics Simulator Indonesia",
+  "short_name":"LPG Logistics",
+  "description":"Simulator usaha distribusi LPG 3 kg di Sumatera Utara.",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "orientation":"landscape",
+  "background_color":"#111a16",
+  "theme_color":"#111a16"
 }
