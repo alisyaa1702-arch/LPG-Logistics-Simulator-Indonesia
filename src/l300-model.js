@@ -7,7 +7,7 @@ export function createL300Model(THREE) {
   const lamp=mat(0xf5edcf,.2), red=mat(0xb9221d,.25), amber=mat(0xe58a21,.28), green=mat(0x087b3e,.42);
   function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
   function cyl(parent,x,y,z,rt,rb,h,m,n=24){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
-  function shape(parent,pts,faces,m){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts.flat(),3));g.setIndex(faces.flat());g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.material.side=THREE.DoubleSide;o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+  function shape(parent,pts,faces,m){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts.flat(),3));const indices=[];for(const face of faces){for(let i=1;i<face.length-1;i++)indices.push(face[0],face[i],face[i+1]);}g.setIndex(indices);g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.material.side=THREE.DoubleSide;o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
   // L300 cab: short forward-control bonnet, upright cabin and broad flat front fascia.
   box(root,0,.92,.0,2.02,.42,4.18,white);
   box(root,0,1.23,-1.34,1.92,.55,1.48,whiteDark);
