@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
+import { addHighDetailAssets } from './high-detail-assets.js';
 
 const root=document.querySelector('#scene');
 const $=id=>document.getElementById(id);
@@ -90,6 +91,8 @@ for(let z=-145;z<145;z+=28){
   mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:0xffe4a0}),lampHead.position.x,4.48,z);
  }
 }
+addHighDetailAssets(THREE,scene,mesh,material);
+
 const vehicle=new THREE.Group();scene.add(vehicle);vehicle.position.set(0,0,3);
 const chassis=new THREE.Group();vehicle.add(chassis);
 const paint=material(0xd9e2dc,.38,.18),darkPaint=material(0x26312f,.52,.12),rubber=material(0x151918,.92),steel=material(0x9da7a4,.32,.72),lamp=material(0xffedbd,.22,.1),redLamp=material(0xc72d25,.3,.1);
