@@ -1,140 +1,175 @@
 import * as THREE from 'three';
 
-const root = document.querySelector('#scene');
-const menu = document.querySelector('#main-menu');
-const hud = document.querySelector('#hud');
-const toastEl = document.querySelector('#toast');
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9fc3d0);
-scene.fog = new THREE.Fog(0x9fc3d0, 75, 240);
-
-const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .1, 500);
-camera.position.set(7, 5, 9);
-
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
-renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+const root=document.querySelector('#scene');
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9db9c4);
+scene.fog=new THREE.Fog(0x9db9c4,95,310);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,650);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
 root.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xdceeff, 0x59634b, 2.0));
-const sun = new THREE.DirectionalLight(0xffedce, 3.0);
-sun.position.set(-35, 55, 25);
-sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
-sun.shadow.camera.left = -55; sun.shadow.camera.right = 55;
-sun.shadow.camera.top = 55; sun.shadow.camera.bottom = -55;
+scene.add(new THREE.HemisphereLight(0xe4f2ff,0x566247,2.05));
+const sun=new THREE.DirectionalLight(0xffe4b7,3.2);
+sun.position.set(-45,70,35);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-95;sun.shadow.camera.right=95;sun.shadow.camera.top=95;sun.shadow.camera.bottom=-95;
 scene.add(sun);
-
-const mat = (color, roughness=1) => new THREE.MeshStandardMaterial({color, roughness});
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(400,400), mat(0x71865c));
-ground.rotation.x = -Math.PI/2; ground.position.y = -.08; ground.receiveShadow = true; scene.add(ground);
-
-function box(w,h,d,color,x,y,z, parent=scene){
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat(color));
-  m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; parent.add(m); return m;
-}
-function road(w,d,x,z){
-  const r=box(w,.12,d,0x343a3b,x,.01,z);
-  for(let i=-Math.floor(d/8);i<=Math.floor(d/8);i++){
-    const line=box(.12,.025,2.2,0xe7dfb8,x,.085,z+i*8);
+const material=(color,roughness=.88,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+function mesh(geometry,mat,x,y,z,parent=scene){const o=new THREE.Mesh(geometry,mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+const ground=mesh(new THREE.PlaneGeometry(650,650),material(0x71865c),0,-.12,0);ground.rotation.x=-Math.PI/2;
+const roadMat=material(0x343a3a),lineMat=material(0xe9dfbf),sidewalkMat=material(0xb8b6a8),glass=material(0x526a70,.32,.15);
+mesh(new THREE.BoxGeometry(15,.16,330),roadMat,0,-.015,-5);
+mesh(new THREE.BoxGeometry(2.2,.2,330),sidewalkMat,-8.6,.02,-5);
+mesh(new THREE.BoxGeometry(2.2,.2,330),sidewalkMat,8.6,.02,-5);
+for(let z=-165;z<160;z+=11)mesh(new THREE.BoxGeometry(.16,.025,4.8),lineMat,0,.09,z);
+for(const x of [-7.25,7.25])mesh(new THREE.BoxGeometry(.12,.04,330),lineMat,x,.1,-5);
+const colors=[0xd9c8ad,0xc2d0c9,0xcaa98f,0xe0ddd0,0xa9b8ae,0xd1b9a1];
+let seed=37;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+function building(x,z,w,h,d,color){
+ const g=new THREE.Group();scene.add(g);
+ mesh(new THREE.BoxGeometry(w,h,d),material(color),x,h/2,z,g);
+ mesh(new THREE.BoxGeometry(w+.2,.25,d+.2),material(0x51463c),x,h+.12,z,g);
+ for(let y=1.25;y<h-.45;y+=1.55){
+  for(let xx=-w/2+.75;xx<w/2-.35;xx+=1.55){
+   mesh(new THREE.BoxGeometry(.72,.82,.055),glass,x+xx,y,z+d/2+.035,g);
+   mesh(new THREE.BoxGeometry(.76,.07,.08),material(0xd8d4c8),x+xx,y+.45,z+d/2+.07,g);
   }
-  return r;
+ }
 }
-road(13,190,0,0); road(150,10,0,-28);
-for(let i=0;i<22;i++){
-  const side=i%2?1:-1, z=-82+i*8.2, x=side*(12+Math.random()*12);
-  const w=5+Math.random()*4, h=3+Math.random()*5, d=5+Math.random()*5;
-  const colors=[0xd7c6a7,0xb9c9c2,0xc9a58b,0xe0d9c8,0x9daea0];
-  const b=box(w,h,d,colors[i%colors.length],x,h/2,z);
-  const roof=box(w+.15,.18,d+.15,0x654a3c,x,h+.08,z);
-  // simple dark window bands facing the street
-  box(.12,1.1,.9,0x344a50,x-side*(w/2+.07),h*.55,z);
+for(let i=0;i<42;i++){
+ const side=i%2?1:-1,z=-150+i*7.1,x=side*(13+rand()*12),w=5+rand()*5,h=3.5+rand()*8,d=5+rand()*4;
+ building(x,z,w,h,d,colors[i%colors.length]);
 }
 function tree(x,z,s=1){
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13*s,.2*s,1.8*s,7),mat(0x65452d));
-  trunk.position.set(x,.9*s,z); trunk.castShadow=true; scene.add(trunk);
-  const crown=new THREE.Mesh(new THREE.SphereGeometry(1.15*s,8,7),mat(0x376b3d));
-  crown.position.set(x,2.25*s,z); crown.castShadow=true; scene.add(crown);
+ mesh(new THREE.CylinderGeometry(.12*s,.19*s,1.8*s,8),material(0x60452d),x,.9*s,z);
+ const crown=mesh(new THREE.SphereGeometry(1.2*s,10,8),material(0x35683d),x,2.2*s,z);
+ crown.scale.set(1.05,1.15,.95);
 }
-for(let i=0;i<48;i++){
-  const x=(Math.random()>.5?1:-1)*(18+Math.random()*75), z=-95+Math.random()*190;
-  tree(x,z,.7+Math.random()*.65);
+for(let i=0;i<85;i++){const side=rand()>.5?1:-1;tree(side*(19+rand()*95),-155+rand()*310,.65+rand()*.7);}
+function sign(text,x,y,z){
+ const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');
+ ctx.fillStyle='#164b31';ctx.fillRect(0,0,512,128);ctx.fillStyle='#f4f3df';ctx.font='bold 48px sans-serif';ctx.textAlign='center';ctx.fillText(text,256,82);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const s=mesh(new THREE.PlaneGeometry(7,1.75),new THREE.MeshBasicMaterial({map:tex}),x,y,z);return s;
 }
-
-const vehicle = new THREE.Group();
-scene.add(vehicle);
-const body=box(2.1,.85,4.1,0xdce4df,0,.95,0,vehicle);
-box(1.9,.85,1.65,0x8eaaa8,0,1.75,-.55,vehicle);
-box(1.65,.65,1.7,0x31464b,0,1.8,-.55,vehicle);
-box(2.12,.22,1.75,0x3f514b,0,1.42,1.05,vehicle);
-for(const x of [-1.12,1.12]) for(const z of [-1.25,1.25]){
-  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.25,16),mat(0x171b1b));
-  wheel.rotation.z=Math.PI/2; wheel.position.set(x,.48,z); wheel.castShadow=true; vehicle.add(wheel);
+const depot=new THREE.Group();scene.add(depot);depot.position.set(-18,0,48);
+mesh(new THREE.BoxGeometry(13,.25,12),material(0xb9b6a7),0,.12,0,depot);
+mesh(new THREE.BoxGeometry(11,4.4,9),material(0xd7d8cb),0,2.3,0,depot);
+mesh(new THREE.BoxGeometry(11.4,.35,9.4),material(0x4a5945),0,4.65,0,depot);
+mesh(new THREE.BoxGeometry(3.8,2.8,.15),material(0x344a42),-2,1.65,4.58,depot);
+sign('PANGKALAN LPG 3 KG',0,3.65,4.65).position.x=depot.position.x;
+const cylinders=new THREE.Group();depot.add(cylinders);
+for(let i=0;i<12;i++){
+ const x=-4.1+(i%6)*1.62,z=-3.3+Math.floor(i/6)*2.3;
+ const c=mesh(new THREE.CylinderGeometry(.43,.43,1.2,12),material(0x168b50,.65),x,.85,z,cylinders);
+ mesh(new THREE.CylinderGeometry(.13,.13,.22,10),material(0x26332b),x,1.55,z,cylinders);
+ mesh(new THREE.TorusGeometry(.43,.045,6,12),material(0x8fba8c),x,1.15,z,cylinders).rotation.x=Math.PI/2;
 }
-vehicle.position.set(0,0,18);
+const customer=new THREE.Group();scene.add(customer);customer.position.set(19,0,-105);
+mesh(new THREE.BoxGeometry(11,.2,10),material(0xbab7a8),0,.1,0,customer);
+mesh(new THREE.BoxGeometry(8,3.8,7),material(0xd6c3a7),0,1.95,0,customer);
+mesh(new THREE.BoxGeometry(8.3,.25,7.3),material(0x76513e),0,3.95,0,customer);
+sign('WARUNG PELANGGAN',0,3.1,3.6).position.x=customer.position.x;
 
-const marker=new THREE.Group(); scene.add(marker);
-const pad=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,.18,24),mat(0xc5e66b));
-pad.position.set(0,.12,-55); marker.add(pad);
-const depot=box(8,4.5,7,0xd2d7c8,0,2.35,-55,marker);
-box(8.2,.25,7.2,0x465a43,0,4.75,-55,marker);
-const sign=box(4,.9,.15,0x1f4c32,0,3.5,-51.4,marker);
-
-let started=false, firstPerson=false, speed=0, steering=0, saved={};
-const keys={};
-function notify(msg){toastEl.textContent=msg;toastEl.classList.add('show');setTimeout(()=>toastEl.classList.remove('show'),1900)}
-function save(){const state={x:vehicle.position.x,z:vehicle.position.z,rotation:vehicle.rotation.y,cash:5000000};localStorage.setItem('lpg-logistics-save',JSON.stringify(state));notify('Progres tersimpan di perangkat.')}
-function load(){try{const s=JSON.parse(localStorage.getItem('lpg-logistics-save')||'null');if(s){vehicle.position.set(s.x||0,0,s.z||18);vehicle.rotation.y=s.rotation||0;notify('Progres berhasil dimuat.');}else notify('Belum ada data permainan tersimpan.');}catch{notify('Data simpan tidak dapat dibaca.');}}
-function begin(){started=true;menu.classList.add('hidden');hud.classList.remove('hidden');}
-document.querySelector('#start-btn').addEventListener('click',()=>{begin();notify('Selamat datang! Usaha LPG kamu dimulai di Medan.');});
-document.querySelector('#continue-btn').addEventListener('click',()=>{load();begin();});
-document.querySelector('#save-btn').addEventListener('click',save);
-document.querySelector('#menu-btn').addEventListener('click',()=>{hud.classList.add('hidden');menu.classList.remove('hidden');started=false;});
-document.querySelector('#camera-btn').addEventListener('click',()=>{firstPerson=!firstPerson;document.querySelector('#camera-btn').textContent='KAMERA: '+(firstPerson?'ORANG PERTAMA':'ORANG KETIGA');});
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
-document.querySelectorAll('[data-control]').forEach(btn=>{
-  const k=btn.dataset.control;
-  btn.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;});
-  for(const ev of ['pointerup','pointercancel','pointerleave']) btn.addEventListener(ev,()=>keys[k]=false);
-});
+const vehicle=new THREE.Group();scene.add(vehicle);vehicle.position.set(0,0,3);
+const chassis=new THREE.Group();vehicle.add(chassis);
+mesh(new THREE.BoxGeometry(2.15,.78,4.15),material(0xe2e8e3,.55),0,1.08,0,chassis);
+mesh(new THREE.BoxGeometry(1.92,1.03,1.75),material(0xdce5df,.5),0,1.9,-.72,chassis);
+mesh(new THREE.BoxGeometry(1.7,.7,.06),glass,0,1.96,.17,chassis);
+for(const x of [-.98,.98])mesh(new THREE.BoxGeometry(.07,.72,.06),material(0x283a3a),x,1.9,.17,chassis);
+mesh(new THREE.BoxGeometry(1.8,.65,.06),glass,0,1.85,-1.61,chassis);
+mesh(new THREE.BoxGeometry(2.2,.16,1.75),material(0x303c39),0,1.48,1.35,chassis);
+mesh(new THREE.BoxGeometry(2.05,.1,1.85),material(0x9daaa2),0,1.62,1.34,chassis);
+for(const x of [-1.09,1.09])for(const z of [-1.35,1.35]){
+ const wheel=mesh(new THREE.CylinderGeometry(.44,.44,.27,18),material(0x171b1b),x,.5,z,chassis);
+ wheel.rotation.z=Math.PI/2;
+ mesh(new THREE.CylinderGeometry(.22,.22,.29,12),material(0x929994,.5,.35),x,.5,z,chassis).rotation.z=Math.PI/2;
+}
+for(let i=0;i<12;i++){
+ const x=-.76+(i%4)*.5,z=.78+Math.floor(i/4)*.48;
+ const cyl=mesh(new THREE.CylinderGeometry(.19,.19,.62,12),material(0x138b4b,.55),x,2.02,z,chassis);
+ mesh(new THREE.CylinderGeometry(.075,.075,.13,10),material(0x29352c),x,2.39,z,chassis);
+ mesh(new THREE.TorusGeometry(.19,.025,5,12),material(0xb5d2ad),x,2.1,z,chassis).rotation.x=Math.PI/2;
+}
+for(const x of [-.78,.78])mesh(new THREE.BoxGeometry(.35,.18,.07),material(0xffe5a0),x,1.15,2.09,chassis);
+const wheels=[];chassis.traverse(o=>{if(o.geometry?.type==='CylinderGeometry'&&o.position.y===.5)wheels.push(o);});
+let started=false,firstPerson=false,speed=0,steer=0,fuel=85,cash=5000000,cargo=0,phase=0,gameMinutes=450;
+const keys={};let toastTimer;
+function notify(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200);}
+function money(v){return 'Rp '+Math.round(v).toLocaleString('id-ID');}
+function updateHUD(){
+ $('cash').textContent=money(cash);$('hud-cash').textContent=money(cash);$('cargo').textContent=cargo+' / 30 tabung';$('fuel').textContent=Math.round(fuel)+'%';
+ $('speed').textContent=Math.round(Math.abs(speed)*3.6);
+ const hh=String(Math.floor(gameMinutes/60)%24).padStart(2,'0'),mm=String(Math.floor(gameMinutes%60)).padStart(2,'0');$('clock').textContent=hh+':'+mm;
+ $('mission').textContent=phase===0?'Ambil muatan di pangkalan':phase===1?'Antarkan pesanan pelanggan':'Kembali ke pangkalan';
+ $('mission-sub').textContent=phase===0?'Datangi area depot LPG':phase===1?'Kunjungi warung pelanggan':'Selesaikan putaran distribusi';
+}
+function save(){
+ const data={x:vehicle.position.x,z:vehicle.position.z,rotation:vehicle.rotation.y,cash,fuel,cargo,phase,gameMinutes};
+ try{localStorage.setItem('lpg-logistics-save',JSON.stringify(data));notify('Progres tersimpan di perangkat.');}catch{notify('Penyimpanan tidak tersedia di browser ini.');}
+}
+function load(){
+ try{const d=JSON.parse(localStorage.getItem('lpg-logistics-save')||'null');if(!d){notify('Belum ada progres tersimpan.');return false;}
+ vehicle.position.set(Number(d.x)||0,0,Number(d.z)||3);vehicle.rotation.y=Number(d.rotation)||0;cash=Number(d.cash)||5000000;fuel=Number(d.fuel)||85;cargo=Number(d.cargo)||0;phase=Number(d.phase)||0;gameMinutes=Number(d.gameMinutes)||450;updateHUD();notify('Progres berhasil dimuat.');return true;
+ }catch{notify('Data simpan tidak dapat dibaca.');return false;}
+}
+function begin(){started=true;$('main-menu').classList.add('hidden');$('hud').classList.remove('hidden');updateHUD();}
+$('start-btn').onclick=()=>{cash=5000000;fuel=85;cargo=0;phase=0;gameMinutes=450;vehicle.position.set(0,0,3);vehicle.rotation.y=0;begin();notify('Selamat datang di Medan. Datangi pangkalan LPG.');};
+$('continue-btn').onclick=()=>{load();begin();};
+$('save-btn').onclick=save;
+$('menu-btn').onclick=()=>{save();started=false;$('hud').classList.add('hidden');$('main-menu').classList.remove('hidden');};
+$('camera-btn').onclick=()=>{firstPerson=!firstPerson;$('camera-btn').textContent=firstPerson?'KAMERA 1':'KAMERA 3';};
+$('action-btn').onclick=()=>{
+ if(phase===0){if(fuel<8){notify('Bahan bakar terlalu sedikit.');return;}cargo=30;phase=1;cash-=150000;notify('30 tabung dimuat. Biaya operasional Rp150.000.');}
+ else if(phase===1){if(cargo<1){notify('Tidak ada muatan untuk dikirim.');return;}cargo=0;cash+=650000;phase=2;notify('Pesanan terkirim! Pendapatan Rp650.000.');}
+ else{phase=0;fuel=Math.min(100,fuel+35);notify('Putaran selesai. Bahan bakar diisi +35%.');}
+ $('interaction').classList.add('hidden');updateHUD();
+};
+function setInteraction(){
+ const d=vehicle.position.distanceTo(new THREE.Vector3(depot.position.x,0,depot.position.z));
+ const c=vehicle.position.distanceTo(new THREE.Vector3(customer.position.x,0,customer.position.z));
+ let show=false;
+ if(phase===0&&d<13){$('interaction-title').textContent='PANGKALAN LPG';$('interaction-desc').textContent='Muat 30 tabung · biaya operasional Rp150.000';show=true;}
+ if(phase===1&&c<13){$('interaction-title').textContent='PELANGGAN WARUNG';$('interaction-desc').textContent='Serahkan 30 tabung · pendapatan Rp650.000';show=true;}
+ if(phase===2&&d<13){$('interaction-title').textContent='KEMBALI KE PANGKALAN';$('interaction-desc').textContent='Selesaikan putaran dan isi bahan bakar';show=true;}
+ $('interaction').classList.toggle('hidden',!show);
+}
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-control]').forEach(b=>{const k=b.dataset.control;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId);});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys[k]=false);});
 function update(dt){
-  if(!started)return;
-  const forward=keys.w||keys.arrowup||keys.forward, back=keys.s||keys.arrowdown||keys.brake;
-  const left=keys.a||keys.arrowleft||keys.left, right=keys.d||keys.arrowright||keys.right;
-  const target=forward?10:back?-4:0;
-  speed=THREE.MathUtils.damp(speed,target,2.2,dt);
-  steering=THREE.MathUtils.damp(steering,(left?1:0)-(right?1:0),5,dt);
-  vehicle.rotation.y+=steering*speed*.018*dt;
-  vehicle.position.x+=Math.sin(vehicle.rotation.y)*speed*dt;
-  vehicle.position.z+=Math.cos(vehicle.rotation.y)*speed*dt;
-  vehicle.position.x=THREE.MathUtils.clamp(vehicle.position.x,-95,95);
-  vehicle.position.z=THREE.MathUtils.clamp(vehicle.position.z,-110,110);
-  document.querySelector('#mission').textContent=Math.hypot(vehicle.position.x,vehicle.position.z+55)<9?'Lokasi pangkalan ditemukan':'Kunjungi pangkalan LPG';
+ if(!started)return;
+ const f=keys.w||keys.arrowup||keys.forward,b=keys.s||keys.arrowdown||keys.brake,l=keys.a||keys.arrowleft||keys.left,r=keys.d||keys.arrowright||keys.right;
+ const target=f?8.5:b?-3.2:0;
+ speed=THREE.MathUtils.damp(speed,target,2.5,dt);
+ steer=THREE.MathUtils.damp(steer,(l?1:0)-(r?1:0),5,dt);
+ vehicle.rotation.y+=steer*speed*.021*dt;
+ vehicle.position.x+=Math.sin(vehicle.rotation.y)*speed*dt;
+ vehicle.position.z+=Math.cos(vehicle.rotation.y)*speed*dt;
+ vehicle.position.x=THREE.MathUtils.clamp(vehicle.position.x,-130,130);
+ vehicle.position.z=THREE.MathUtils.clamp(vehicle.position.z,-165,165);
+ wheels.forEach(w=>w.rotation.x+=speed*dt*2.1);
+ fuel=Math.max(0,fuel-Math.abs(speed)*dt*.0017);
+ gameMinutes+=dt*.22;
+ if(fuel<=0)speed=THREE.MathUtils.damp(speed,0,5,dt);
+ setInteraction();updateHUD();
 }
-const clock=new THREE.Clock();
+const clock=new THREE.Clock(),up=new THREE.Vector3(0,1,0);
 function animate(){
-  requestAnimationFrame(animate);
-  const dt=Math.min(clock.getDelta(),.04);
-  update(dt);
-  const offset=firstPerson?new THREE.Vector3(0,2.35,-.15):new THREE.Vector3(7,5,9);
-  const target=vehicle.position.clone();
-  const desired=offset.clone().applyAxisAngle(new THREE.Vector3(0,1,0),vehicle.rotation.y).add(vehicle.position);
-  camera.position.lerp(desired,.09);
-  camera.lookAt(target.x,target.y+(firstPerson?1.9:1.1),target.z);
-  renderer.render(scene,camera);
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);update(dt);
+ const desired=firstPerson?new THREE.Vector3(0,2.15,.15):new THREE.Vector3(7,5.1,-9);
+ desired.applyAxisAngle(up,vehicle.rotation.y).add(vehicle.position);
+ camera.position.lerp(desired,firstPerson?.22:.075);
+ const look=vehicle.position.clone().add(new THREE.Vector3(0,firstPerson?2.0:1.15,firstPerson?12:0).applyAxisAngle(up,vehicle.rotation.y));
+ camera.lookAt(look);renderer.render(scene,camera);
 }
-animate();
-addEventListener('resize',()=>{
-  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);
-});
-if('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  // Offline caching is added in the next foundation commit; this prototype currently saves progress locally.
-}
+camera.position.set(7,5,-8);camera.lookAt(0,1,0);animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
