@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101914" />
+  <meta name="description" content="LPG Logistics Simulator Indonesia - simulator distribusi LPG 3 kg." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./src/style.css" />
+  <title>LPG Logistics Simulator Indonesia</title>
+</head>
+<body>
+  <main id="game-root">
+    <div id="scene" aria-label="Tampilan dunia permainan 3D"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">LPG</span><div><strong>LPG LOGISTICS</strong><small>SIMULATOR INDONESIA</small></div></div>
+      <div class="top-stats"><span id="cash">Modal Rp 5.000.000</span><span id="region">Medan • Sumatera Utara</span></div>
+    </header>
+
+    <section id="main-menu" class="menu-panel">
+      <div class="eyebrow">INDONESIAN LOGISTICS EXPERIENCE</div>
+      <h1>Bangun usaha.<br /><em>Antarkan harapan.</em></h1>
+      <p>Mulai perjalanan sebagai pemilik usaha sekaligus sopir distribusi LPG 3 kg.</p>
+      <button id="start-btn" class="primary">MULAI PERMAINAN</button>
+      <button id="continue-btn" class="secondary">LANJUTKAN PERMAINAN</button>
+      <div class="menu-foot">PROTOTIPE TAHAP 1 · MEDAN, SUMATERA UTARA</div>
+    </section>
+
+    <section id="hud" class="hud hidden">
+      <div class="hud-card"><small>TUGAS AKTIF</small><strong id="mission">Kunjungi pangkalan LPG</strong></div>
+      <div class="hud-actions">
+        <button id="camera-btn">KAMERA: ORANG KETIGA</button>
+        <button id="save-btn">SIMPAN</button>
+        <button id="menu-btn">MENU</button>
+      </div>
+      <div class="touch-controls">
+        <div class="steer"><button data-control="left">◀</button><button data-control="right">▶</button></div>
+        <div class="drive"><button data-control="brake">REM</button><button data-control="forward">MAJU</button></div>
+      </div>
+      <div class="hint">Gunakan tombol arah untuk menggerakkan kendaraan. Prototipe ini belum memuat simulasi tabung atau distribusi.</div>
+    </section>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </main>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
