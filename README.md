@@ -1,28 +1,26 @@
 # LPG Logistics Simulator Indonesia
 
-Mobile-first 3D logistics and business simulator prototype set in North Sumatra, Indonesia.
+A mobile-first 3D logistics and small-business simulator prototype set in North Sumatra.
 
-## Current foundation
-- Three.js / WebGL browser prototype
-- Landscape-oriented responsive interface
-- Initial Medan-inspired 3D street block (placeholder geometry, not a verified geographic map)
-- Basic pickup vehicle placeholder
-- Third-person and first-person camera toggle
-- Touch controls and keyboard controls
-- Local save/load using browser localStorage
+## Build 0.2
+- Three.js WebGL 3D scene with a Medan-inspired starter district (fictional layout, not a surveyed map)
+- Improved pickup truck silhouette, visible LPG cylinder cargo rack and wheel animation
+- Third-person chase camera and first-person driver camera
+- Touch and keyboard driving controls
+- Depot loading and customer delivery gameplay loop
+- Cash, cargo, fuel, speed and in-game clock HUD
+- Local save/load in browser storage
 
 ## Run
-Open `index.html` through a static web server. GitHub Pages can host the prototype. Internet access is currently required to load the Three.js module from jsDelivr.
+Serve the repository root using GitHub Pages or another static web host and open it in landscape mode. The Three.js module currently loads from jsDelivr, so the first load requires internet access.
 
-## Important scope notes
-This is a first playable foundation, not a finished simulator. The current buildings, roads, depot, and vehicle are placeholder geometry. Accurate North Sumatra geography, real road data, detailed 3D assets, LPG inventory and logistics gameplay, robust offline asset caching, and online services are planned for later milestones.
+## Scope and limitations
+This is a playable prototype, not a finished ultra-realistic simulator. The map is an original fictional starter district and must not be mistaken for accurate Medan geography. Vehicle geometry is custom low-poly placeholder art, not a scanned or production-grade vehicle model. There is no multiplayer, cloud save, verified road network, full business management, traffic AI, or complete offline asset bundle yet.
 
-## Roadmap
-1. Project foundation and playable scene
-2. Real geographic data pipeline and Medan / Deli Serdang region
-3. Vehicle model and driving physics
-4. LPG depot, cylinder inventory, loading and delivery
-5. Business economy, customers, licenses and staff
-6. Traffic, pedestrians, weather and day/night cycle
-7. Regional streaming across North Sumatra
-8. Offline PWA support, online services, optimization and release preparation
+## Next production milestones
+1. Replace placeholder district with licensed geographic road and terrain data for Medan and Deli Serdang.
+2. Add detailed optimized vehicle and depot assets, audio and driving physics.
+3. Expand deliveries, stock, customers, permits, staff and business upgrades.
+4. Add traffic, pedestrians, weather, day/night and regional streaming.
+5. Bundle dependencies and assets for true offline PWA play; add optional online services and multiplayer.
+6. Profile and optimize on real Android devices before Play Store release.
