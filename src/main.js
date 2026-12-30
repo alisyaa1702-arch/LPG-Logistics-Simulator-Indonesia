@@ -78,6 +78,16 @@ mesh(new THREE.BoxGeometry(8,3.8,7),material(0xd6c3a7),0,1.95,0,customer);
 mesh(new THREE.BoxGeometry(8.3,.25,7.3),material(0x76513e),0,3.95,0,customer);
 const customerSign=sign('WARUNG PELANGGAN',0,3.1,3.6);customerSign.position.set(customer.position.x,3.1,customer.position.z+3.6);
 
+
+// Roadside infrastructure details
+for(let z=-145;z<145;z+=28){
+ for(const x of [-10.1,10.1]){
+  mesh(new THREE.BoxGeometry(.16,4.8,.16),material(0x515a55),x,2.4,z);
+  mesh(new THREE.BoxGeometry(1.1,.12,.12),material(0x515a55),x+(x<0?.48:-.48),4.7,z);
+  const lampHead=mesh(new THREE.BoxGeometry(.55,.16,.32),material(0xd8d5bd),x+(x<0?.82:-.82),4.62,z);
+  mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:0xffe4a0}),lampHead.position.x,4.48,z);
+ }
+}
 const vehicle=new THREE.Group();scene.add(vehicle);vehicle.position.set(0,0,3);
 const chassis=new THREE.Group();vehicle.add(chassis);
 const paint=material(0xd9e2dc,.38,.18),darkPaint=material(0x26312f,.52,.12),rubber=material(0x151918,.92),steel=material(0x9da7a4,.32,.72),lamp=material(0xffedbd,.22,.1),redLamp=material(0xc72d25,.3,.1);
