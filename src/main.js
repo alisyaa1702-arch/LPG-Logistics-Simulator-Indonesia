@@ -64,7 +64,7 @@ mesh(new THREE.BoxGeometry(13,.25,12),material(0xb9b6a7),0,.12,0,depot);
 mesh(new THREE.BoxGeometry(11,4.4,9),material(0xd7d8cb),0,2.3,0,depot);
 mesh(new THREE.BoxGeometry(11.4,.35,9.4),material(0x4a5945),0,4.65,0,depot);
 mesh(new THREE.BoxGeometry(3.8,2.8,.15),material(0x344a42),-2,1.65,4.58,depot);
-sign('PANGKALAN LPG 3 KG',0,3.65,4.65).position.x=depot.position.x;
+const depotSign=sign('PANGKALAN LPG 3 KG',0,3.65,4.65);depotSign.position.set(depot.position.x,3.65,depot.position.z+4.65);
 const cylinders=new THREE.Group();depot.add(cylinders);
 for(let i=0;i<12;i++){
  const x=-4.1+(i%6)*1.62,z=-3.3+Math.floor(i/6)*2.3;
@@ -76,7 +76,7 @@ const customer=new THREE.Group();scene.add(customer);customer.position.set(19,0,
 mesh(new THREE.BoxGeometry(11,.2,10),material(0xbab7a8),0,.1,0,customer);
 mesh(new THREE.BoxGeometry(8,3.8,7),material(0xd6c3a7),0,1.95,0,customer);
 mesh(new THREE.BoxGeometry(8.3,.25,7.3),material(0x76513e),0,3.95,0,customer);
-sign('WARUNG PELANGGAN',0,3.1,3.6).position.x=customer.position.x;
+const customerSign=sign('WARUNG PELANGGAN',0,3.1,3.6);customerSign.position.set(customer.position.x,3.1,customer.position.z+3.6);
 
 const vehicle=new THREE.Group();scene.add(vehicle);vehicle.position.set(0,0,3);
 const chassis=new THREE.Group();vehicle.add(chassis);
@@ -166,7 +166,7 @@ function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);update(dt);
  const desired=firstPerson?new THREE.Vector3(0,2.15,.15):new THREE.Vector3(7,5.1,-9);
  desired.applyAxisAngle(up,vehicle.rotation.y).add(vehicle.position);
- camera.position.lerp(desired,firstPerson?.22:.075);
+ camera.position.lerp(desired,firstPerson ? 0.22 : 0.075);
  const look=vehicle.position.clone().add(new THREE.Vector3(0,firstPerson?2.0:1.15,firstPerson?12:0).applyAxisAngle(up,vehicle.rotation.y));
  camera.lookAt(look);renderer.render(scene,camera);
 }
