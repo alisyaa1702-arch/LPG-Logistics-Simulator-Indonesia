@@ -80,25 +80,53 @@ const customerSign=sign('WARUNG PELANGGAN',0,3.1,3.6);customerSign.position.set(
 
 const vehicle=new THREE.Group();scene.add(vehicle);vehicle.position.set(0,0,3);
 const chassis=new THREE.Group();vehicle.add(chassis);
-mesh(new THREE.BoxGeometry(2.15,.78,4.15),material(0xe2e8e3,.55),0,1.08,0,chassis);
-mesh(new THREE.BoxGeometry(1.92,1.03,1.75),material(0xdce5df,.5),0,1.9,-.72,chassis);
-mesh(new THREE.BoxGeometry(1.7,.7,.06),glass,0,1.96,.17,chassis);
-for(const x of [-.98,.98])mesh(new THREE.BoxGeometry(.07,.72,.06),material(0x283a3a),x,1.9,.17,chassis);
-mesh(new THREE.BoxGeometry(1.8,.65,.06),glass,0,1.85,-1.61,chassis);
-mesh(new THREE.BoxGeometry(2.2,.16,1.75),material(0x303c39),0,1.48,1.35,chassis);
-mesh(new THREE.BoxGeometry(2.05,.1,1.85),material(0x9daaa2),0,1.62,1.34,chassis);
-for(const x of [-1.09,1.09])for(const z of [-1.35,1.35]){
- const wheel=mesh(new THREE.CylinderGeometry(.44,.44,.27,18),material(0x171b1b),x,.5,z,chassis);
- wheel.rotation.z=Math.PI/2;
- mesh(new THREE.CylinderGeometry(.22,.22,.29,12),material(0x929994,.5,.35),x,.5,z,chassis).rotation.z=Math.PI/2;
+const paint=material(0xd9e2dc,.38,.18),darkPaint=material(0x26312f,.52,.12),rubber=material(0x151918,.92),steel=material(0x9da7a4,.32,.72),lamp=material(0xffedbd,.22,.1),redLamp=material(0xc72d25,.3,.1);
+const cabGlass=new THREE.MeshPhysicalMaterial({color:0x29434a,roughness:.16,metalness:.12,transparent:true,opacity:.72,clearcoat:1});
+mesh(new THREE.BoxGeometry(2.12,.72,4.35),paint,0,1.02,0,chassis);
+mesh(new THREE.BoxGeometry(2.06,.22,1.62),darkPaint,0,1.45,-1.24,chassis);
+mesh(new THREE.BoxGeometry(2.02,.12,1.55),material(0x39433f),0,1.58,-1.24,chassis);
+mesh(new THREE.BoxGeometry(1.96,1.12,1.85),paint,0,1.92,-.35,chassis);
+mesh(new THREE.BoxGeometry(1.78,.82,.045),cabGlass,0,2.02,.59,chassis);
+mesh(new THREE.BoxGeometry(1.75,.72,.045),cabGlass,0,1.98,-1.29,chassis);
+for(const x of [-.96,.96]){
+ mesh(new THREE.BoxGeometry(.07,.98,.07),darkPaint,x,1.9,-.35,chassis);
+ mesh(new THREE.BoxGeometry(.72,.78,.045),cabGlass,x*.52,1.98,-.35,chassis);
+ mesh(new THREE.BoxGeometry(.34,.1,.24),darkPaint,x*1.12,1.82,.55,chassis);
+ mesh(new THREE.BoxGeometry(.28,.18,.2),steel,x*1.14,1.88,.55,chassis);
+ mesh(new THREE.BoxGeometry(.13,.52,.1),material(0x283330),x*1.06,1.55,.55,chassis);
 }
+mesh(new THREE.BoxGeometry(1.82,.1,1.15),paint,0,2.49,-.35,chassis);
+mesh(new THREE.BoxGeometry(1.82,.1,1.1),paint,0,1.39,-.35,chassis);
+mesh(new THREE.BoxGeometry(1.95,.28,.12),darkPaint,0,.84,2.18,chassis);
+mesh(new THREE.BoxGeometry(1.25,.34,.08),material(0x202725),0,1.2,2.19,chassis);
+for(let i=0;i<7;i++)mesh(new THREE.BoxGeometry(.045,.28,.1),steel,-.52+i*.173,1.2,2.25,chassis);
+for(const x of [-.78,.78]){
+ mesh(new THREE.BoxGeometry(.42,.23,.09),lamp,x,1.27,2.2,chassis);
+ mesh(new THREE.BoxGeometry(.38,.2,.08),redLamp,x,1.25,-2.18,chassis);
+ mesh(new THREE.BoxGeometry(.16,.12,.08),material(0xffa52c),x*.95,1.08,2.2,chassis);
+}
+mesh(new THREE.BoxGeometry(2.18,.18,.18),steel,0,.72,2.18,chassis);
+mesh(new THREE.BoxGeometry(2.18,.18,.18),steel,0,.72,-2.18,chassis);
+for(const x of [-1.09,1.09]){
+ mesh(new THREE.BoxGeometry(.08,.38,2.7),darkPaint,x,.9,-.65,chassis);
+ for(const z of [-1.35,1.35]){
+  const tire=mesh(new THREE.CylinderGeometry(.47,.47,.3,24),rubber,x,.5,z,chassis);tire.rotation.z=Math.PI/2;
+  const rim=mesh(new THREE.CylinderGeometry(.27,.27,.315,16),steel,x,.5,z,chassis);rim.rotation.z=Math.PI/2;
+  const hub=mesh(new THREE.CylinderGeometry(.11,.11,.33,12),darkPaint,x,.5,z,chassis);hub.rotation.z=Math.PI/2;
+  for(let n=0;n<6;n++){const a=n*Math.PI/3;mesh(new THREE.SphereGeometry(.035,8,6),material(0xd5d9d5,.25,.7),x*1.01,.5+Math.sin(a)*.18,z+Math.cos(a)*.18,chassis);}
+ }
+}
+const bedFloor=mesh(new THREE.BoxGeometry(1.72,.08,1.48),material(0x4b5550),0,1.68,-1.28,chassis);
+for(const x of [-.91,.91])mesh(new THREE.BoxGeometry(.12,.55,1.62),paint,x,1.91,-1.27,chassis);
+mesh(new THREE.BoxGeometry(1.84,.55,.12),paint,0,1.91,-2.03,chassis);
+for(const x of [-.65,.65])for(let z=-1.85;z<-.65;z+=.3)mesh(new THREE.BoxGeometry(.035,.035,.18),steel,x,2.2,z,chassis);
 for(let i=0;i<12;i++){
- const x=-.76+(i%4)*.5,z=.78+Math.floor(i/4)*.48;
- const cyl=mesh(new THREE.CylinderGeometry(.19,.19,.62,12),material(0x138b4b,.55),x,2.02,z,chassis);
- mesh(new THREE.CylinderGeometry(.075,.075,.13,10),material(0x29352c),x,2.39,z,chassis);
- mesh(new THREE.TorusGeometry(.19,.025,5,12),material(0xb5d2ad),x,2.1,z,chassis).rotation.x=Math.PI/2;
+ const x=-.63+(i%4)*.42,z=-1.78+Math.floor(i/4)*.48;
+ const cyl=mesh(new THREE.CylinderGeometry(.155,.17,.58,20),material(0x087b3c,.42,.08),x,2.02,z,chassis);
+ mesh(new THREE.CylinderGeometry(.075,.075,.14,12),steel,x,2.38,z,chassis);
+ mesh(new THREE.TorusGeometry(.16,.025,8,20),material(0xb4d5b8,.4,.15),x,2.1,z,chassis).rotation.x=Math.PI/2;
+ mesh(new THREE.BoxGeometry(.16,.16,.012),material(0xe9f0e8),x,2.02,z+.17,chassis);
 }
-for(const x of [-.78,.78])mesh(new THREE.BoxGeometry(.35,.18,.07),material(0xffe5a0),x,1.15,2.09,chassis);
 const wheels=[];chassis.traverse(o=>{if(o.geometry?.type==='CylinderGeometry'&&o.position.y===.5)wheels.push(o);});
 let started=false,firstPerson=false,speed=0,steer=0,fuel=85,cash=5000000,cargo=0,phase=0,gameMinutes=450;
 const keys={};let toastTimer;
