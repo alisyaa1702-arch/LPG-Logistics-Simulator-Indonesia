@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 
 const root=document.querySelector('#scene');
 const $=id=>document.getElementById(id);
@@ -138,6 +140,20 @@ for(let i=0;i<12;i++){
  mesh(new THREE.BoxGeometry(.16,.16,.012),material(0xe9f0e8),x,2.02,z+.17,chassis);
 }
 const wheels=[];chassis.traverse(o=>{if(o.geometry?.type==='CylinderGeometry'&&o.position.y===.5)wheels.push(o);});
+const modelLoader=new MTLLoader();
+modelLoader.setPath('./assets/models/');
+modelLoader.load('material.mtl',materials=>{
+ materials.preload();
+ const objLoader=new OBJLoader();objLoader.setMaterials(materials);
+ objLoader.setPath('./assets/models/');
+ objLoader.load('lpg-pickup.obj',model=>{
+  model.name='Detailed LPG delivery pickup';
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  chassis.visible=false;
+  vehicle.add(model);
+ },undefined,error=>console.error('Pickup model load failed:',error));
+},undefined,error=>console.error('Pickup material load failed:',error));
+
 let started=false,firstPerson=false,speed=0,steer=0,fuel=85,cash=5000000,cargo=0,phase=0,gameMinutes=450;
 const keys={};let toastTimer;
 function notify(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200);}
